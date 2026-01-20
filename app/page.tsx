@@ -1,65 +1,136 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { BookOpen, Bookmark, GraduationCap } from "lucide-react";
+import { generateQuestions, Question } from "./actions";
+import { QuizContainer } from "@/components/QuizContainer";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+
+type AppState = "home" | "loading" | "quiz" | "error";
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  const [state, setState] = useState<AppState>("home");
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [error, setError] = useState<string>("");
+
+  const handleStartExam = async () => {
+    setState("loading");
+    setError("");
+
+    const result = await generateQuestions();
+
+    if (result.success && result.questions) {
+      setQuestions(result.questions);
+      setState("quiz");
+    } else {
+      setError(result.error || "Failed to generate questions");
+      setState("error");
+    }
+  };
+
+  const handleReset = () => {
+    setQuestions([]);
+    setState("home");
+  };
+
+  // Loading State
+  if (state === "loading") {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-8">
+        <LoadingSpinner message="Generating your exam questions..." />
+      </main>
+    );
+  }
+
+  // Error State
+  if (state === "error") {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-8">
+        <div className="text-center max-w-md">
+          <div className="text-red-600 text-6xl mb-4">⚠</div>
+          <h2 className="text-2xl font-bold mb-4">Error</h2>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => setState("home")}
+            className="px-6 py-3 bg-gray-800 text-white font-semibold hover:bg-gray-700 transition-colors"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Go Back
+          </button>
         </div>
       </main>
-    </div>
+    );
+  }
+
+  // Quiz State
+  if (state === "quiz" && questions.length > 0) {
+    return (
+      <main className="min-h-screen p-8">
+        <QuizContainer questions={questions} onReset={handleReset} />
+      </main>
+    );
+  }
+
+  // Home State
+  return (
+    <main className="min-h-screen flex items-center justify-center p-8">
+      <div className="max-w-2xl w-full text-center">
+        {/* Header */}
+        <div className="mb-12">
+          <GraduationCap className="w-16 h-16 mx-auto mb-4 text-gray-800" />
+          <h1 className="text-4xl font-bold mb-4 uppercase tracking-wide">
+            YDS / YÖKDİL
+          </h1>
+          <h2 className="text-2xl font-semibold text-gray-700 mb-2">
+            Irrelevant Sentence Practice
+          </h2>
+          <p className="text-gray-600">
+            AI-powered exam preparation with realistic questions
+          </p>
+        </div>
+
+        {/* Description Box */}
+        <div className="border-2 border-gray-800 p-6 mb-8 bg-white text-left">
+          <h3 className="font-bold text-lg mb-3">Question Type:</h3>
+          <p className="text-gray-700 mb-4">
+            Each question contains a paragraph with five sentences labeled{" "}
+            <strong>(I)</strong> to <strong>(V)</strong>. Four sentences support
+            a coherent main idea, while one sentence disrupts the logical flow.
+            Your task is to identify the irrelevant sentence.
+          </p>
+          <div className="bg-gray-50 p-4 border border-gray-200">
+            <p className="text-sm text-gray-600">
+              <strong>Format:</strong> 6 questions per exam
+              <br />
+              <strong>Options:</strong> A) I, B) II, C) III, D) IV, E) V
+            </p>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <button
+            onClick={handleStartExam}
+            className="flex items-center justify-center gap-3 px-8 py-4 bg-gray-800 text-white font-bold text-lg hover:bg-gray-700 transition-colors"
+          >
+            <BookOpen className="w-6 h-6" />
+            Start Exam
+          </button>
+          <Link
+            href="/saved"
+            className="flex items-center justify-center gap-3 px-8 py-4 border-2 border-gray-800 text-gray-800 font-bold text-lg hover:bg-gray-100 transition-colors"
+          >
+            <Bookmark className="w-6 h-6" />
+            My Saved Questions
+          </Link>
+        </div>
+
+        {/* Footer */}
+        <p className="mt-12 text-sm text-gray-500">
+          Questions are generated using AI and are designed to match the style
+          and difficulty of actual YDS/YÖKDİL exams.
+        </p>
+      </div>
+    </main>
   );
 }

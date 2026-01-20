@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f7;
+  --foreground: #1a1a1a;
+  --border-color: #2a2a2a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-serif: "Times New Roman", "PT Serif", Georgia, Cambria, serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Times New Roman", "PT Serif", Georgia, Cambria, serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Academic paper styling */
+.font-serif {
+  font-family: "Times New Roman", "PT Serif", Georgia, Cambria, serif;
+}
+
+/* Exam paper aesthetics */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Times New Roman", "PT Serif", Georgia, Cambria, serif;
+  font-weight: 700;
+}
+
+/* Radio button custom styling */
+input[type="radio"]:checked + span {
+  background-color: #1a1a1a;
+  color: white;
+  border-color: #1a1a1a;
+}
+
+/* Selection colors for academic feel */
+::selection {
+  background-color: #d4d4d4;
+  color: #1a1a1a;
+}
+
+/* Focus states */
+button:focus,
+input:focus {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+* {
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
 }
