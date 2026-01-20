@@ -1,4 +1,4 @@
-# YDS/YÖKDİL Irrelevant Sentence Question Generator
+ # YDS/YÖKDİL Irrelevant Sentence Question Generator
 
 Bu proje, YDS (Yabancı Dil Bilgisi Seviye Tespit Sınavı) ve YÖKDİL (Yükseköğretim Kurumları Yabancı Dil Sınavı) sınavlarına hazırlanan adaylar için geliştirilmiş bir "Cümle Çıkarma" (Irrelevant Sentence) soru üreteci ve çözüm platformudur.
 
@@ -27,13 +27,25 @@ Kullanıcıların sınava başlamadan önce karşılaştığı giriş ekranı.
 
 Kullanıcılar 1 ile 10 arasında soru sayısı belirleyebilmektedir.
 
-![Soru Sayısı Seçimi](docs/images/question_count_modal.png)
+![Soru Sayısı Seçimi](docs/images/question_count_modal.jpg)
 
 ### Sınav Ekranı
 
 ÖSYM sınav kağıdı formatını yansıtan iki sütunlu düzen.
 
 ![Sınav Ekranı](docs/images/exam_page.png)
+
+### Sınav Sonuç Ekranı
+
+Sınav Sonuçlarının göründüğü, verilen cevaplara göre açıklamaların yapıldığı ekran.
+
+![Sınav Ekranı](docs/images/result_page.png)
+
+### Kaydedilen Sorular Ekranı
+
+Kaydedip sonradan tekrar göz gezdirmek istediğiniz soruların bulunduğu sayfa.
+
+![Sınav Ekranı](docs/images/saved_questions.png)
 
 ## Teknoloji Yığını
 
