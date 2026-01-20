@@ -1,36 +1,177 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YDS/YÖKDİL Irrelevant Sentence Question Generator
 
-## Getting Started
+Bu proje, YDS (Yabancı Dil Bilgisi Seviye Tespit Sınavı) ve YÖKDİL (Yükseköğretim Kurumları Yabancı Dil Sınavı) sınavlarına hazırlanan adaylar için geliştirilmiş bir "Cümle Çıkarma" (Irrelevant Sentence) soru üreteci ve çözüm platformudur.
 
-First, run the development server:
+## Proje Hakkında
+
+Akademik İngilizce sınavlarında sıkça karşılaşılan "anlam bütünlüğünü bozan cümle" sorularını yapay zeka teknolojisi kullanarak otomatik olarak üreten bu uygulama, ÖSYM sınav formatına uygun bir arayüz sunmaktadır.
+
+### Temel Özellikler
+
+- Yapay zeka destekli soru üretimi (Google Gemini API)
+- ÖSYM sınav kağıdı formatında iki sütunlu görünüm
+- 1-10 arası özelleştirilebilir soru sayısı
+- Anlık değerlendirme ve açıklama sistemi
+- Soru kaydetme ve tekrar çalışma imkanı
+- PostgreSQL veritabanı entegrasyonu
+
+## Ekran Görüntüleri
+
+### Ana Sayfa
+
+Kullanıcıların sınava başlamadan önce karşılaştığı giriş ekranı.
+
+![Ana Sayfa](docs/images/home_page.png)
+
+### Soru Sayısı Seçimi
+
+Kullanıcılar 1 ile 10 arasında soru sayısı belirleyebilmektedir.
+
+![Soru Sayısı Seçimi](docs/images/question_count_modal.png)
+
+### Sınav Ekranı
+
+ÖSYM sınav kağıdı formatını yansıtan iki sütunlu düzen.
+
+![Sınav Ekranı](docs/images/exam_page.png)
+
+## Teknoloji Yığını
+
+| Kategori | Teknoloji |
+|----------|-----------|
+| Framework | Next.js 16 (App Router) |
+| Dil | TypeScript |
+| Stil | Tailwind CSS |
+| Veritabanı | PostgreSQL |
+| ORM | Prisma |
+| Yapay Zeka | Google Generative AI (Gemini) |
+| Simgeler | Lucide React |
+
+## Kurulum
+
+### Gereksinimler
+
+- Node.js 20.19+ veya 22.12+
+- PostgreSQL veritabanı
+- Google Gemini API anahtarı
+
+### Adımlar
+
+1. Depoyu klonlayın:
+
+```bash
+git clone https://github.com/username/irrelevant-sentence-question-generator.git
+cd irrelevant-sentence-question-generator
+```
+
+2. Bağımlılıkları yükleyin:
+
+```bash
+npm install
+```
+
+3. Ortam değişkenlerini yapılandırın:
+
+```bash
+cp env.template .env
+```
+
+`.env` dosyasını düzenleyerek aşağıdaki değerleri girin:
+
+```
+DATABASE_URL="postgresql://kullanici:sifre@localhost:5432/veritabani_adi"
+GEMINI_API_KEY="gemini-api-anahtariniz"
+```
+
+4. Veritabanı şemasını oluşturun:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+5. Geliştirme sunucusunu başlatın:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Uygulama `http://localhost:3000` adresinde çalışmaya başlayacaktır.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Proje Yapısı
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+irrelevant-sentence-question-generator/
+├── app/
+│   ├── actions.ts          # Sunucu aksiyonları (Gemini API, DB işlemleri)
+│   ├── globals.css         # Genel stil tanımları
+│   ├── layout.tsx          # Kök düzen bileşeni
+│   ├── page.tsx            # Ana sayfa
+│   └── saved/
+│       └── page.tsx        # Kayıtlı sorular sayfası
+├── components/
+│   ├── LoadingSpinner.tsx  # Yükleme göstergesi
+│   ├── QuestionCard.tsx    # Tekil soru kartı bileşeni
+│   └── QuizContainer.tsx   # Sınav konteyner bileşeni
+├── lib/
+│   ├── db.ts               # Prisma istemci yapılandırması
+│   └── gemini.ts           # Gemini API istemci yapılandırması
+├── prisma/
+│   └── schema.prisma       # Veritabanı şeması
+└── docs/
+    └── images/             # Dokümantasyon görselleri
+```
 
-## Learn More
+## Veritabanı Şeması
 
-To learn more about Next.js, take a look at the following resources:
+```prisma
+model SavedQuestion {
+  id            String   @id @default(uuid())
+  sentences     String[]
+  correctAnswer Int
+  explanation   String
+  createdAt     DateTime @default(now())
+}
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Kullanım
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Ana sayfada "Sinava Basla" butonuna tıklayın.
+2. Açılan pencereden üretilmesini istediğiniz soru sayısını (1-10) seçin.
+3. Sorular yüklendikten sonra her soru için uygun cevabı işaretleyin.
+4. Tüm soruları cevapladıktan sonra "Sinavi Bitir" butonuna tıklayın.
+5. Sonuç ekranında doğru ve yanlış cevaplarınızı inceleyin.
+6. Tekrar çalışmak istediğiniz soruları "Kaydet" butonu ile saklayın.
 
-## Deploy on Vercel
+## API Referansı
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### generateQuestions(count: number)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Belirtilen sayıda soru üretir.
+
+**Parametreler:**
+- `count` (number): Üretilecek soru sayısı (1-10 arası)
+
+**Dönüş Değeri:**
+- `success` (boolean): İşlem başarı durumu
+- `questions` (Question[]): Üretilen sorular dizisi
+- `error` (string): Hata mesajı (varsa)
+
+### saveQuestion(question: Question)
+
+Bir soruyu veritabanına kaydeder.
+
+### getSavedQuestions()
+
+Kaydedilmiş tüm soruları getirir.
+
+### deleteQuestion(id: string)
+
+Belirtilen soruyu veritabanından siler.
+
+## Lisans
+
+Bu proje MIT lisansı altında sunulmaktadır.
+
+## Katkıda Bulunma
+
+Katkılarınızı memnuniyetle karşılıyoruz. Lütfen bir pull request göndermeden önce bir issue açarak değişikliklerinizi tartışın.
