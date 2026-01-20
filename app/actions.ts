@@ -22,23 +22,24 @@ export async function generateQuestions(count: number = 6): Promise<GenerateQues
     try {
         const prompt = `You are a professional English exam creator for YDS and YÖKDİL (Turkish Academic English Exams).
 
-Generate exactly ${questionCount} unique "Irrelevant Sentence" questions. Each question consists of a paragraph with 5 sentences labeled I, II, III, IV, V. Four sentences support a coherent main idea, while one sentence disrupts the logical flow and is unrelated to the main topic.
+Generate exactly ${questionCount} unique "Irrelevant Sentence" questions. Each question consists of a paragraph with 5 sentences. Four sentences support a coherent main idea, while one sentence disrupts the logical flow and is unrelated to the main topic.
 
 Requirements:
 - Use academic-level English vocabulary appropriate for YDS/YÖKDİL exams
 - Topics should include: science, technology, history, medicine, psychology, economics, art, or social sciences
 - Each question must have exactly 5 sentences
 - The irrelevant sentence should be subtle - it should seem plausible but actually disrupt the paragraph's coherence
-- Vary which sentence (I-V) is the irrelevant one across the questions
+- Vary which sentence is the irrelevant one across the questions
+- IMPORTANT: Do NOT include any labels like (I), (II), I., II., etc. in the sentences. Just provide the raw sentence text without any numbering or labeling.
 
 CRITICAL: Return ONLY a valid JSON array with no markdown formatting, no code blocks, no additional text. Just the raw JSON.
 
 JSON Structure:
 [
   {
-    "sentences": ["Sentence I text here.", "Sentence II text here.", "Sentence III text here.", "Sentence IV text here.", "Sentence V text here."],
+    "sentences": ["First sentence without any label.", "Second sentence without any label.", "Third sentence without any label.", "Fourth sentence without any label.", "Fifth sentence without any label."],
     "correctAnswer": 3,
-    "explanation": "Brief explanation of why sentence III disrupts the flow and is irrelevant to the main idea."
+    "explanation": "Brief explanation of why the third sentence disrupts the flow and is irrelevant to the main idea."
   }
 ]
 

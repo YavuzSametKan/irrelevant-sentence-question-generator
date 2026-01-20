@@ -105,8 +105,8 @@ export function QuizContainer({ questions, onReset }: QuizContainerProps) {
                         ))}
                     </div>
 
-                    {/* Center Divider Line (red like ÖSYM) */}
-                    <div className="w-1 bg-red-500" />
+                    {/* Center Divider Line */}
+                    <div className="w-1 bg-gray-800" />
 
                     {/* Right Column */}
                     <div className="flex-1 p-6">
@@ -140,8 +140,8 @@ export function QuizContainer({ questions, onReset }: QuizContainerProps) {
                             onClick={handleFinishExam}
                             disabled={!allAnswered}
                             className={`px-8 py-3 font-bold text-lg transition-colors ${allAnswered
-                                    ? "bg-gray-800 text-white hover:bg-gray-700"
-                                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                                ? "bg-gray-800 text-white hover:bg-gray-700"
+                                : "bg-gray-300 text-gray-500 cursor-not-allowed"
                                 }`}
                         >
                             Sınavı Bitir
