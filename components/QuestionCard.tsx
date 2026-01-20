@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, Check, X } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Question, saveQuestion } from "@/app/actions";
 
 interface QuestionCardProps {
@@ -38,68 +38,50 @@ export function QuestionCard({
     };
 
     return (
-        <div className="border border-gray-300 bg-white p-6 mb-6 shadow-sm">
-            {/* Question Header */}
-            <div className="flex items-start justify-between mb-4">
-                <h3 className="text-lg font-bold text-gray-900">
-                    Question {questionNumber}
-                </h3>
-                {isFinished && (
-                    <button
-                        onClick={handleSave}
-                        disabled={isSaving || isSaved}
-                        className={`p-2 rounded transition-colors ${isSaved
-                                ? "text-green-600 bg-green-50"
-                                : "text-gray-500 hover:text-blue-600 hover:bg-blue-50"
-                            }`}
-                        title={isSaved ? "Saved" : "Save Question"}
-                    >
-                        <Bookmark
-                            className={`h-5 w-5 ${isSaved ? "fill-current" : ""}`}
-                        />
-                    </button>
-                )}
+        <div className="mb-8 last:mb-0">
+            {/* Question Number - ÖSYM Style */}
+            <div className="flex items-start gap-2 mb-3">
+                <span className="font-bold text-base">{questionNumber}.</span>
+                <div className="flex-1">
+                    {/* Paragraph with sentences - inline like ÖSYM */}
+                    <p className="text-justify leading-relaxed text-sm">
+                        {question.sentences.map((sentence, index) => (
+                            <span
+                                key={index}
+                                className={`${isFinished && index + 1 === question.correctAnswer
+                                        ? "bg-yellow-200 px-0.5"
+                                        : ""
+                                    }`}
+                            >
+                                <strong>({ROMAN_NUMERALS[index]})</strong> {sentence}{" "}
+                            </span>
+                        ))}
+                    </p>
+                </div>
             </div>
 
-            {/* Paragraph with sentences */}
-            <div className="mb-6 text-justify leading-relaxed">
-                {question.sentences.map((sentence, index) => (
-                    <span
-                        key={index}
-                        className={`${isFinished && index + 1 === question.correctAnswer
-                                ? "bg-green-100 text-green-800 px-1"
-                                : ""
-                            }`}
-                    >
-                        <strong>({ROMAN_NUMERALS[index]})</strong> {sentence}{" "}
-                    </span>
-                ))}
-            </div>
-
-            {/* Answer Options */}
-            <div className="space-y-2 mb-4">
+            {/* Answer Options - ÖSYM Grid Layout */}
+            <div className="ml-4 grid grid-cols-5 gap-2 text-sm mb-2">
                 {ANSWER_OPTIONS.map((option, index) => {
                     const answerValue = index + 1;
                     const isSelected = selectedAnswer === answerValue;
                     const isCorrectAnswer = question.correctAnswer === answerValue;
 
-                    let optionClassName =
-                        "flex items-center gap-3 p-3 border rounded cursor-pointer transition-colors ";
+                    let optionClassName = "flex items-center gap-1 py-1 px-2 cursor-pointer transition-colors rounded ";
 
                     if (isFinished) {
                         if (isCorrectAnswer) {
-                            optionClassName += "border-green-500 bg-green-50 text-green-800";
+                            optionClassName += "bg-green-100 text-green-800 font-bold";
                         } else if (isSelected && !isCorrectAnswer) {
-                            optionClassName += "border-red-500 bg-red-50 text-red-800";
+                            optionClassName += "bg-red-100 text-red-800 line-through";
                         } else {
-                            optionClassName += "border-gray-200 bg-gray-50 text-gray-500";
+                            optionClassName += "text-gray-500";
                         }
                     } else {
                         if (isSelected) {
-                            optionClassName += "border-blue-500 bg-blue-50 text-blue-800";
+                            optionClassName += "bg-gray-800 text-white font-bold";
                         } else {
-                            optionClassName +=
-                                "border-gray-200 hover:border-gray-400 hover:bg-gray-50";
+                            optionClassName += "hover:bg-gray-100";
                         }
                     }
 
@@ -114,16 +96,8 @@ export function QuestionCard({
                                 disabled={isFinished}
                                 className="sr-only"
                             />
-                            <span className="w-8 h-8 flex items-center justify-center border rounded-full font-semibold text-sm">
-                                {option}
-                            </span>
-                            <span className="flex-1">{ROMAN_NUMERALS[index]}</span>
-                            {isFinished && isCorrectAnswer && (
-                                <Check className="h-5 w-5 text-green-600" />
-                            )}
-                            {isFinished && isSelected && !isCorrectAnswer && (
-                                <X className="h-5 w-5 text-red-600" />
-                            )}
+                            <span>{option})</span>
+                            <span>{ROMAN_NUMERALS[index]}</span>
                         </label>
                     );
                 })}
@@ -131,18 +105,33 @@ export function QuestionCard({
 
             {/* Explanation (shown after finishing) */}
             {isFinished && (
-                <div
-                    className={`mt-4 p-4 rounded border-l-4 ${isCorrect
-                            ? "bg-green-50 border-green-500"
-                            : "bg-red-50 border-red-500"
-                        }`}
-                >
-                    <p className="font-semibold mb-1">
-                        {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
-                    </p>
-                    <p className="text-gray-700">
-                        <strong>Explanation:</strong> {question.explanation}
-                    </p>
+                <div className="ml-4 mt-3">
+                    <div
+                        className={`p-3 text-sm border-l-4 ${isCorrect
+                                ? "bg-green-50 border-green-500 text-green-800"
+                                : "bg-red-50 border-red-500 text-red-800"
+                            }`}
+                    >
+                        <p className="font-semibold mb-1">
+                            {isCorrect ? "✓ Doğru" : `✗ Yanlış (Doğru: ${ROMAN_NUMERALS[question.correctAnswer - 1]})`}
+                        </p>
+                        <p className="text-gray-700 text-xs">
+                            <strong>Açıklama:</strong> {question.explanation}
+                        </p>
+                    </div>
+
+                    {/* Save Button */}
+                    <button
+                        onClick={handleSave}
+                        disabled={isSaving || isSaved}
+                        className={`mt-2 flex items-center gap-1 text-xs px-2 py-1 rounded transition-colors ${isSaved
+                                ? "text-green-600 bg-green-50"
+                                : "text-gray-500 hover:text-blue-600 hover:bg-blue-50"
+                            }`}
+                    >
+                        <Bookmark className={`h-3 w-3 ${isSaved ? "fill-current" : ""}`} />
+                        {isSaved ? "Kaydedildi" : "Kaydet"}
+                    </button>
                 </div>
             )}
         </div>

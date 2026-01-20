@@ -15,18 +15,21 @@ export interface GenerateQuestionsResult {
     error?: string;
 }
 
-export async function generateQuestions(): Promise<GenerateQuestionsResult> {
+export async function generateQuestions(count: number = 6): Promise<GenerateQuestionsResult> {
+    // Validate count
+    const questionCount = Math.min(10, Math.max(1, count));
+
     try {
         const prompt = `You are a professional English exam creator for YDS and YÖKDİL (Turkish Academic English Exams).
 
-Generate exactly 6 unique "Irrelevant Sentence" questions. Each question consists of a paragraph with 5 sentences labeled I, II, III, IV, V. Four sentences support a coherent main idea, while one sentence disrupts the logical flow and is unrelated to the main topic.
+Generate exactly ${questionCount} unique "Irrelevant Sentence" questions. Each question consists of a paragraph with 5 sentences labeled I, II, III, IV, V. Four sentences support a coherent main idea, while one sentence disrupts the logical flow and is unrelated to the main topic.
 
 Requirements:
 - Use academic-level English vocabulary appropriate for YDS/YÖKDİL exams
 - Topics should include: science, technology, history, medicine, psychology, economics, art, or social sciences
 - Each question must have exactly 5 sentences
 - The irrelevant sentence should be subtle - it should seem plausible but actually disrupt the paragraph's coherence
-- Vary which sentence (I-V) is the irrelevant one across the 6 questions
+- Vary which sentence (I-V) is the irrelevant one across the questions
 
 CRITICAL: Return ONLY a valid JSON array with no markdown formatting, no code blocks, no additional text. Just the raw JSON.
 
@@ -39,7 +42,7 @@ JSON Structure:
   }
 ]
 
-Generate the 6 questions now:`;
+Generate the ${questionCount} questions now:`;
 
         const result = await geminiModel.generateContent(prompt);
         const response = await result.response;
@@ -61,8 +64,8 @@ Generate the 6 questions now:`;
         const questions: Question[] = JSON.parse(cleanedText);
 
         // Validate the response structure
-        if (!Array.isArray(questions) || questions.length !== 6) {
-            throw new Error("Invalid response: Expected exactly 6 questions");
+        if (!Array.isArray(questions) || questions.length !== questionCount) {
+            throw new Error(`Invalid response: Expected exactly ${questionCount} questions`);
         }
 
         for (const q of questions) {
